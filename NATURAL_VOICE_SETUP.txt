@@ -1,0 +1,67 @@
+TAGALOG TRAINER v3 — NATURAL VOICE SETUP
+
+WHY THIS IS NEEDED
+GitHub Pages is static hosting. It cannot safely store an OpenAI API key.
+The supplied Cloudflare Worker keeps the API key private and sends natural
+Tagalog audio back to the app. The app automatically falls back to the iPhone
+voice if the online voice is unavailable.
+
+A. UPDATE YOUR GITHUB PAGES APP
+1. Unzip Tagalog_Trainer_v3_Natural_Voice_iPhone_PWA.zip.
+2. In your existing tagalog-trainer GitHub repository, upload/replace:
+   index.html
+   sw.js
+   app.webmanifest
+   icon files
+   phrases.json
+   packs folder
+3. Commit the changes.
+4. Wait for GitHub Pages to redeploy.
+5. Open the app once in Safari while online. If an old version remains,
+   close it, reopen it, or remove/re-add it to the Home Screen.
+
+B. CREATE THE NATURAL VOICE SERVICE IN CLOUDFLARE
+1. Create/sign into a Cloudflare account.
+2. Go to Workers & Pages and create a Worker.
+3. Replace the starter Worker code with the contents of cloudflare-worker.js.
+4. Deploy it.
+5. In the Worker's Settings, add these secrets:
+   OPENAI_API_KEY = your OpenAI API key
+   APP_TOKEN = a long random password/token of your choice
+6. Add this plain text environment variable:
+   ALLOWED_ORIGIN = https://YOUR-GITHUB-USERNAME.github.io
+   IMPORTANT: use only the origin, not /tagalog-trainer/.
+7. Redeploy if Cloudflare requests it.
+8. Copy the Worker URL. The app endpoint is:
+   https://YOUR-WORKER.workers.dev/speak
+
+C. CONNECT THE APP
+1. Open Tagalog Trainer.
+2. More > Voice quality.
+3. Choose "Natural AI voice — online".
+4. Choose Marin or Cedar.
+5. Voice service URL:
+   https://YOUR-WORKER.workers.dev/speak
+6. Private app token:
+   enter the same APP_TOKEN you created in Cloudflare.
+7. Tap "Test natural voice".
+8. You should hear "Mahal kita" in the natural voice.
+
+SECURITY
+- Never put your OPENAI_API_KEY into index.html or GitHub.
+- OPENAI_API_KEY belongs only in the Cloudflare Worker secret.
+- The app token is not exported in Tagalog Trainer backups.
+- The Worker accepts requests only from your configured GitHub Pages origin
+  and requires your app token.
+- OpenAI API use can incur usage charges. Check your API billing/spend limits.
+
+HOW AUDIO CACHING WORKS
+The first time a phrase is spoken with the Natural voice, it is downloaded.
+The app stores that generated audio in the browser cache. Repeating the same
+phrase/voice/speed is faster and does not need another TTS request on that
+device. If it has already been cached, it can also be replayed offline.
+
+FALLBACK
+If the Worker, internet connection, token, or natural TTS service fails,
+Tagalog Trainer displays a short message and automatically uses the device's
+Filipino/Tagalog speech voice instead.
